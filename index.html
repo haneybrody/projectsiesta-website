@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJECT SIESTA — Not A Run Club</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        /* ══════════════════════════════════════════
+           TOKENS
+        ══════════════════════════════════════════ */
+        :root {
+            --orange:      #E8651A;
+            --amber:       #C9883A;
+            --rust:        #A83820;
+            --cream:       #EDE5D0;
+            --warm-white:  #F5F0E6;
+            --black:       #0C0B09;
+            --dark:        #141210;
+            --mid:         #1E1B16;
+            --border:      rgba(237,229,208,0.07);
+            --dim:         rgba(237,229,208,0.45);
+            --muted:       rgba(237,229,208,0.2);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--black);
+            color: var(--cream);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ── heavy film grain ── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.55;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        /* ══════════════════════════════════════════
+           NAV
+        ══════════════════════════════════════════ */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 400;
+            padding: 24px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav.scrolled {
+            background: rgba(12,11,9,0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+        }
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+        .nav-links a {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--dim);
+            text-decoration: none;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover { color: var(--cream); }
+
+        .nav-ig {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--orange);
+            text-decoration: none;
+            transition: opacity 0.25s;
+        }
+        .nav-ig:hover { opacity: 0.7; }
+        .nav-ig-dot {
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: var(--orange);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.4; transform: scale(0.6); }
+        }
+
+        /* ══════════════════════════════════════════
+           HERO
+        ══════════════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 48px 80px;
+            overflow: hidden;
+        }
+
+        /* hero bg photo */
+        .hero-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            object-position: center 25%;
+            display: block;
+            filter: saturate(0.75) brightness(0.38);
+        }
+
+        /* warm vignette */
+        .hero-vignette {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 65% 15%, rgba(232,101,26,0.18) 0%, transparent 50%),
+                radial-gradient(ellipse at 10% 90%, rgba(168,56,32,0.12) 0%, transparent 45%),
+                linear-gradient(to top, rgba(12,11,9,0.85) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        /* orb */
+        .orb-wrap {
+            position: absolute;
+            top: 88px;
+            right: 80px;
+        }
+        .orb {
+            width: 290px; height: 290px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow:
+                0 0 0 1px rgba(232,101,26,0.12),
+                0 0 60px rgba(232,101,26,0.30),
+                0 0 160px rgba(196,75,42,0.15);
+            animation: orb-breathe 6s ease-in-out infinite;
+        }
+        @keyframes orb-breathe {
+            0%,100% { transform: scale(1); box-shadow: 0 0 60px rgba(232,101,26,0.30), 0 0 160px rgba(196,75,42,0.15); }
+            50%      { transform: scale(1.018); box-shadow: 0 0 90px rgba(232,101,26,0.40), 0 0 220px rgba(196,75,42,0.22); }
+        }
+
+        .orb img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* hero copy */
+        .hero-body { position: relative; z-index: 1; }
+
+        .hero-kicker {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--orange);
+            margin-bottom: 22px;
+        }
+
+        .hero-h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(72px, 10.5vw, 150px);
+            line-height: 0.87;
+            letter-spacing: -0.025em;
+            margin-bottom: 32px;
+        }
+        .hero-h1 em { font-style: italic; color: var(--orange); }
+
+        .hero-desc {
+            font-size: 16px;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--dim);
+            max-width: 380px;
+            margin-bottom: 48px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: 15px 34px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-fill { background: var(--orange); color: var(--black); }
+        .btn-fill:hover { background: var(--cream); transform: translateY(-2px); }
+        .btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(237,229,208,0.2); }
+        .btn-ghost:hover { border-color: rgba(237,229,208,0.6); }
+        .btn-dark { background: var(--black); color: var(--cream); }
+        .btn-dark:hover { background: var(--mid); transform: translateY(-2px); }
+
+        /* film counter bottom right */
+        .film-counter {
+            position: absolute;
+            bottom: 48px;
+            right: 48px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.2em;
+        }
+        .film-counter-bar { width: 32px; height: 1px; background: var(--muted); }
+
+        /* ══════════════════════════════════════════
+           TICKER / MARQUEE
+        ══════════════════════════════════════════ */
+        .ticker {
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: var(--dark);
+            padding: 14px 0;
+            overflow: hidden;
+        }
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: tick 26s linear infinite;
+        }
+        @keyframes tick {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+        .ticker-item {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0 36px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .ticker-item span { color: var(--orange); }
+
+        /* ══════════════════════════════════════════
+           SECTION UTILITY
+        ══════════════════════════════════════════ */
+        .tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--orange);
+            margin-bottom: 18px;
+        }
+
+        /* ══════════════════════════════════════════
+           ABOUT / MANIFESTO
+        ══════════════════════════════════════════ */
+        .about {
+            padding: 140px 56px 80px;
+            max-width: 680px;
+        }
+
+        .about-h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(44px, 4.5vw, 70px);
+            line-height: 1.02;
+            margin-bottom: 28px;
+        }
+        .about-h2 em { font-style: italic; color: var(--orange); }
+
+        .about-p {
+            font-size: 16px;
+            font-weight: 300;
+            line-height: 1.9;
+            color: var(--dim);
+            margin-bottom: 18px;
+        }
+
+        .about-stats {
+            display: flex;
+            gap: 48px;
+            margin-top: 48px;
+            padding-top: 40px;
+            border-top: 1px solid var(--border);
+        }
+        .stat-n {
+            font-family: 'DM Serif Display', serif;
+            font-style: italic;
+            font-size: 48px;
+            color: var(--orange);
+            line-height: 1;
+        }
+        .stat-l {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* ── POLAROID WALL ── */
+        .wall-section {
+            padding: 0 0 140px;
+            overflow: hidden;
+        }
+        .wall-label {
+            padding: 0 56px;
+            margin-bottom: 48px;
+        }
+        .wall {
+            position: relative;
+            width: 100%;
+            height: 560px;
+            /* subtle cork board feel */
+            background: linear-gradient(180deg, var(--black) 0%, var(--dark) 100%);
+        }
+        .polaroid {
+            position: absolute;
+            background: #EDE5D0;
+            padding: 10px 10px 44px;
+            box-shadow: 0 6px 28px rgba(0,0,0,0.65), 0 2px 6px rgba(0,0,0,0.4);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, z-index 0s;
+            cursor: pointer;
+        }
+        .polaroid:hover {
+            transform: scale(1.06) rotate(0deg) !important;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            z-index: 20 !important;
+        }
+        .polaroid img {
+            width: 100%; height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+        /* pin dot */
+        .polaroid::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #d4a843, #8B6914);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            z-index: 1;
+        }
+
+        /* Scatter 7 polaroids across the wall */
+        .p1 { width: 192px; height: 250px; left:  2%; top: 60px;  transform: rotate(-3.5deg); z-index: 3; }
+        .p2 { width: 210px; height: 272px; left: 14%; top: 180px; transform: rotate(2.2deg);  z-index: 5; }
+        .p3 { width: 178px; height: 230px; left: 27%; top: 40px;  transform: rotate(-1.8deg); z-index: 4; }
+        .p4 { width: 224px; height: 290px; left: 39%; top: 140px; transform: rotate(3.1deg);  z-index: 2; }
+        .p5 { width: 188px; height: 244px; left: 54%; top: 30px;  transform: rotate(-2.6deg); z-index: 6; }
+        .p6 { width: 200px; height: 260px; left: 67%; top: 160px; transform: rotate(1.8deg);  z-index: 3; }
+        .p7 { width: 182px; height: 236px; left: 80%; top: 70px;  transform: rotate(-3deg);   z-index: 5; }
+
+        @media (max-width: 900px) {
+            .wall { height: 900px; }
+            .p1 { left:  2%; top:  20px; }
+            .p2 { left: 46%; top:  40px; }
+            .p3 { left:  5%; top: 280px; }
+            .p4 { left: 44%; top: 280px; }
+            .p5 { left:  2%; top: 530px; }
+            .p6 { left: 44%; top: 530px; }
+            .p7 { left: 22%; top: 760px; }
+        }
+
+        /* ══════════════════════════════════════════
+           PHOTO STRIP (horizontal scroll film strip)
+        ══════════════════════════════════════════ */
+        .strip-section {
+            padding: 0 0 120px;
+            overflow: hidden;
+        }
+        .strip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 48px;
+            margin-bottom: 40px;
+        }
+        .strip-h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(38px, 4vw, 58px);
+            line-height: 1;
+        }
+        .strip-h2 em { font-style: italic; color: var(--orange); }
+
+        .strip-link {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--orange);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: gap 0.3s;
+        }
+        .strip-link:hover { gap: 16px; }
+
+        /* film strip holes */
+        .strip-reel {
+            position: relative;
+        }
+        .strip-holes {
+            height: 20px;
+            background: var(--dark);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0;
+            overflow: hidden;
+        }
+        .strip-holes-row {
+            display: flex;
+            width: 100%;
+        }
+        .hole {
+            flex: 0 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hole::before {
+            content: '';
+            display: block;
+            width: 12px; height: 10px;
+            border-radius: 2px;
+            background: var(--black);
+            border: 1px solid rgba(237,229,208,0.08);
+        }
+
+        /* the actual photo scroll area */
+        .strip-scroll {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 6px 48px 6px;
+            background: var(--dark);
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            cursor: grab;
+        }
+        .strip-scroll::-webkit-scrollbar { display: none; }
+        .strip-scroll.grabbing { cursor: grabbing; }
+
+        .strip-photo {
+            flex: 0 0 auto;
+            position: relative;
+            overflow: hidden;
+            background: var(--mid);
+        }
+        .strip-photo.sp-portrait  { width: 220px; height: 300px; }
+        .strip-photo.sp-landscape { width: 380px; height: 300px; }
+        .strip-photo.sp-square    { width: 300px; height: 300px; }
+
+        .strip-photo img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+            filter: contrast(1.04) saturate(0.9);
+        }
+        .strip-photo:hover img { transform: scale(1.04); }
+
+        /* warm photo overlay */
+        .strip-photo::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(201,136,58,0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* placeholder frame */
+        .sp-ph {
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(150deg, #1E1B14, #16130E);
+        }
+        .sp-ph-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 8px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(232,101,26,0.22);
+        }
+        .sp-ph-frame {
+            width: 32px; height: 32px;
+            border: 1px solid rgba(232,101,26,0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ══════════════════════════════════════════
+           NEXT EVENT
+        ══════════════════════════════════════════ */
+        .next-event {
+            background: var(--dark);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 130px 48px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .next-event-glow {
+            position: absolute;
+            bottom: -80px; left: 50%;
+            transform: translateX(-50%);
+            width: 600px; height: 180px;
+            background: var(--orange);
+            filter: blur(100px);
+            opacity: 0.07;
+            border-radius: 50%;
+        }
+        .next-event-h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(56px, 9vw, 110px);
+            line-height: 0.9;
+            margin: 20px 0 20px;
+            position: relative; z-index: 1;
+        }
+        .next-event-sub {
+            font-size: 16px;
+            font-weight: 300;
+            color: var(--dim);
+            letter-spacing: 0.05em;
+            margin-bottom: 56px;
+        }
+
+        .loading-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 40px;
+            border: 1px solid rgba(232,101,26,0.22);
+            background: rgba(232,101,26,0.03);
+        }
+        .ldot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--orange);
+            animation: ldot 1.6s ease-in-out infinite;
+        }
+        .ldot:nth-child(2) { animation-delay: 0.2s; }
+        .ldot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes ldot {
+            0%,100% { opacity: 0.15; transform: scale(0.65); }
+            50%      { opacity: 1;   transform: scale(1); }
+        }
+        .loading-txt {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--orange);
+        }
+
+        /* ══════════════════════════════════════════
+           PAST EVENTS LIST
+        ══════════════════════════════════════════ */
+        .events-section { padding: 140px 48px 100px; }
+
+        .events-list {
+            margin-top: 56px;
+            border-top: 1px solid var(--border);
+        }
+        .ev {
+            display: grid;
+            grid-template-columns: 64px 1fr 200px 140px;
+            gap: 28px;
+            align-items: center;
+            padding: 28px 0;
+            border-bottom: 1px solid var(--border);
+            transition: padding-left 0.3s;
+            cursor: pointer;
+        }
+        .ev:hover { padding-left: 14px; }
+        .ev:hover .ev-n { color: var(--orange); }
+        .ev-n {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            transition: color 0.3s;
+        }
+        .ev-name {
+            font-family: 'DM Serif Display', serif;
+            font-size: 30px;
+            letter-spacing: -0.01em;
+        }
+        .ev-collab { font-size: 13px; color: var(--dim); }
+        .ev-date { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); text-align: right; }
+
+        /* ══════════════════════════════════════════
+           FOLLOW / CTA
+        ══════════════════════════════════════════ */
+        .follow {
+            background: var(--orange);
+            padding: 110px 48px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .follow::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 0 100%, rgba(0,0,0,0.18) 0%, transparent 55%);
+        }
+
+        .follow-h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(44px, 6vw, 84px);
+            color: var(--black);
+            line-height: 0.94;
+            position: relative; z-index: 1;
+        }
+
+        .follow-right { position: relative; z-index: 1; }
+        .follow-p {
+            font-size: 16px;
+            font-weight: 300;
+            color: rgba(12,11,9,0.6);
+            line-height: 1.8;
+            margin-bottom: 38px;
+        }
+        .follow-ghost {
+            font-family: 'DM Serif Display', serif;
+            font-style: italic;
+            font-size: clamp(52px, 6vw, 88px);
+            color: rgba(12,11,9,0.07);
+            line-height: 1;
+            margin-top: 28px;
+            letter-spacing: -0.02em;
+        }
+
+        /* ══════════════════════════════════════════
+           FOOTER
+        ══════════════════════════════════════════ */
+        footer {
+            background: var(--black);
+            border-top: 1px solid var(--border);
+            padding: 60px 48px 40px;
+        }
+        .footer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 60px;
+        }
+        .footer-brand {
+            font-family: 'DM Serif Display', serif;
+            font-size: 34px;
+            letter-spacing: -0.015em;
+            margin-bottom: 8px;
+        }
+        .footer-sub {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .footer-links { display: flex; gap: 32px; list-style: none; padding-top: 6px; }
+        .footer-links a {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--dim);
+            text-decoration: none;
+            transition: color 0.25s;
+        }
+        .footer-links a:hover { color: var(--cream); }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 28px;
+            border-top: 1px solid var(--border);
+        }
+        .footer-copy, .footer-loc {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+        }
+
+        /* ══════════════════════════════════════════
+           REVEAL ANIMATIONS
+        ══════════════════════════════════════════ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+        .reveal.in { opacity: 1; transform: none; }
+        .d1 { transition-delay: 0.1s; }
+        .d2 { transition-delay: 0.22s; }
+        .d3 { transition-delay: 0.34s; }
+
+        /* ══════════════════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            nav { padding: 18px 24px; }
+            .nav-links { display: none; }
+
+            .hero { padding: 0 24px 64px; }
+            .orb-wrap { top: 64px; right: 24px; }
+            .orb { width: 170px; height: 170px; }
+            .orb-text    { font-size: 14px; }
+            .orb-text-b  { font-size: 17px; }
+            .orb-badge   { font-size: 6px; }
+
+            .about { padding: 80px 24px 60px; }
+            .wall-label { padding: 0 24px; }
+
+            .strip-header { padding: 0 24px; }
+            .strip-scroll { padding: 6px 24px 6px; }
+
+            .next-event { padding: 90px 24px; }
+
+            .events-section { padding: 80px 24px 60px; }
+            .ev { grid-template-columns: 1fr auto; gap: 12px; }
+            .ev-n, .ev-collab { display: none; }
+
+            .follow { grid-template-columns: 1fr; padding: 80px 24px; gap: 40px; }
+            .follow-ghost { font-size: 44px; }
+
+            footer { padding: 44px 24px 32px; }
+            .footer-top { flex-direction: column; gap: 32px; }
+            .footer-links { flex-wrap: wrap; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════ NAV ═══════ -->
+<nav id="nav">
+    <a href="#" class="nav-logo">Project Siesta</a>
+    <div class="nav-right">
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="tickets.html">Tickets</a></li>
+        </ul>
+        <a href="https://instagram.com/projectsiesta_" target="_blank" class="nav-ig">
+            <span class="nav-ig-dot"></span>
+            @projectsiesta_
+        </a>
+    </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero">
+    <img src="images/photo-party.png" alt="" class="hero-bg-img">
+    <div class="hero-vignette"></div>
+
+    <div class="orb-wrap">
+        <div class="orb">
+            <img src="images/logo.jpg" alt="Project Siesta">
+        </div>
+    </div>
+
+    <div class="hero-body">
+        <p class="hero-kicker">Los Angeles · Est. Spain</p>
+        <h1 class="hero-h1">
+            Better<br>
+            <em>Experienced</em><br>
+            Than Explained.
+        </h1>
+        <p class="hero-desc">
+            From Spain to Los Angeles. Not a run club.
+            We run. We eat paella. We gather.
+            Better experienced than explained.
+        </p>
+        <div class="hero-btns">
+            <a href="https://instagram.com/projectsiesta_" target="_blank" class="btn btn-fill">Follow on Instagram</a>
+            <a href="#about" class="btn btn-ghost">What Is This?</a>
+        </div>
+    </div>
+
+    <div class="film-counter">
+        <div class="film-counter-bar"></div>
+        FILM 35mm
+    </div>
+</section>
+
+<!-- ═══════ TICKER ═══════ -->
+<div class="ticker">
+    <div class="ticker-track">
+        <span class="ticker-item">5K + PAELLA <span>●</span></span>
+        <span class="ticker-item">FROM SPAIN TO LOS ANGELES <span>●</span></span>
+        <span class="ticker-item">NOT A RUN CLUB <span>●</span></span>
+        <span class="ticker-item">BETTER EXPERIENCED THAN EXPLAINED <span>●</span></span>
+        <span class="ticker-item">NEXT EVENT: LOADING <span>●</span></span>
+        <span class="ticker-item">PROJECT SIESTA <span>●</span></span>
+        <span class="ticker-item">5K + PAELLA <span>●</span></span>
+        <span class="ticker-item">FROM SPAIN TO LOS ANGELES <span>●</span></span>
+        <span class="ticker-item">NOT A RUN CLUB <span>●</span></span>
+        <span class="ticker-item">BETTER EXPERIENCED THAN EXPLAINED <span>●</span></span>
+        <span class="ticker-item">NEXT EVENT: LOADING <span>●</span></span>
+        <span class="ticker-item">PROJECT SIESTA <span>●</span></span>
+    </div>
+</div>
+
+<!-- ═══════ ABOUT ═══════ -->
+<section class="about" id="about">
+    <div class="reveal">
+        <p class="tag">What Is Project Siesta</p>
+        <h2 class="about-h2">
+            What The Hell Is<br><em>Project Siesta?</em>
+        </h2>
+        <p class="about-p">
+            It started in Spain. The culture of the siesta, the paella, the late sun, the people who
+            didn't need a reason to gather. We took that energy and transplanted it into Los Angeles.
+        </p>
+        <p class="about-p">
+            Every event is a reason to move, connect, and eat something incredible. We're not a run club.
+            We're something harder to define.
+        </p>
+        <div class="about-stats">
+            <div class="reveal d1">
+                <div class="stat-n">5+</div>
+                <div class="stat-l">Events</div>
+            </div>
+            <div class="reveal d2">
+                <div class="stat-n">500+</div>
+                <div class="stat-l">Community</div>
+            </div>
+            <div class="reveal d3">
+                <div class="stat-n">∞</div>
+                <div class="stat-l">Paellas</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ POLAROID WALL ═══════ -->
+<section class="wall-section">
+    <div class="wall-label reveal">
+        <p class="tag">The People</p>
+    </div>
+    <div class="wall">
+        <!-- Hover any photo to bring it forward -->
+        <div class="polaroid p1">
+            <img src="images/photo-run.png"    alt="Running" style="object-fit:cover;object-position:center 30%;">
+        </div>
+        <div class="polaroid p2">
+            <img src="images/photo-hats.png"   alt="No paella no party" style="object-fit:cover;object-position:center 22%;">
+        </div>
+        <div class="polaroid p3">
+            <img src="images/photo-group.png"  alt="The crew" style="object-fit:cover;object-position:center 38%;">
+        </div>
+        <div class="polaroid p4">
+            <img src="images/photo-paella.png" alt="Paella time" style="object-fit:cover;object-position:center 8%;">
+        </div>
+        <div class="polaroid p5">
+            <img src="images/photo-shirt.png"  alt="Project Siesta shirt" style="object-fit:cover;object-position:center 18%;">
+        </div>
+        <div class="polaroid p6">
+            <img src="images/photo-guys.png"   alt="Good times" style="object-fit:cover;object-position:center 28%;">
+        </div>
+        <div class="polaroid p7">
+            <img src="images/photo-party.png"  alt="Party" style="object-fit:cover;object-position:center 15%;">
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ PHOTO STRIP / GALLERY ═══════ -->
+<section class="strip-section" id="gallery">
+
+    <div class="strip-header reveal">
+        <div>
+            <p class="tag">Film Roll</p>
+            <h2 class="strip-h2">The <em>Gallery</em></h2>
+        </div>
+        <a href="https://instagram.com/projectsiesta_" target="_blank" class="strip-link">
+            All on Instagram →
+        </a>
+    </div>
+
+    <!-- film strip holes top -->
+    <div class="strip-reel">
+        <div class="strip-holes">
+            <div class="strip-holes-row" id="holes-top"></div>
+        </div>
+
+        <!--
+            HOW TO ADD YOUR PHOTOS:
+            1. Put your images in the /images/ folder
+            2. Replace <div class="sp-ph">...</div> with:
+               <img src="images/YOURFILE.jpg" alt="event photo">
+
+            Sizes:
+            - sp-portrait  = tall (220×300)
+            - sp-landscape = wide (380×300)
+            - sp-square    = square (300×300)
+        -->
+        <div class="strip-scroll" id="strip">
+
+            <!-- 1 — runners, portrait: opens the roll with movement -->
+            <div class="strip-photo sp-portrait">
+                <img src="images/photo-run.png" alt="Running" style="object-position: center 35%;">
+            </div>
+
+            <!-- 2 — group, landscape: wide sunny energy -->
+            <div class="strip-photo sp-landscape">
+                <img src="images/photo-group.png" alt="The crew" style="object-position: center 40%;">
+            </div>
+
+            <!-- 3 — hats girls, portrait: colorful pop -->
+            <div class="strip-photo sp-portrait">
+                <img src="images/photo-hats.png" alt="No paella no party" style="object-position: center 25%;">
+            </div>
+
+            <!-- 4 — paella guy, square: tight on the brand shirt + food -->
+            <div class="strip-photo sp-square">
+                <img src="images/photo-paella.png" alt="Paella time" style="object-position: 35% 20%; transform: scale(1.12); transform-origin: center center;">
+            </div>
+
+            <!-- 5 — party, landscape: peak energy mid-roll -->
+            <div class="strip-photo sp-landscape">
+                <img src="images/photo-party.png" alt="Party" style="object-position: center 20%;">
+            </div>
+
+            <!-- 6 — guys beers, portrait: social vibes -->
+            <div class="strip-photo sp-portrait">
+                <img src="images/photo-guys.png" alt="Good times" style="object-position: center 25%;">
+            </div>
+
+            <!-- 7 — shirt girl, portrait: brand close-up ends the roll -->
+            <div class="strip-photo sp-portrait">
+                <img src="images/photo-shirt.png" alt="Project Siesta shirt" style="object-position: center 20%;">
+            </div>
+
+            <!-- 8 — group again, square: warm closer -->
+            <div class="strip-photo sp-square">
+                <img src="images/photo-group.png" alt="The crew" style="object-position: center 55%;">
+            </div>
+
+        </div>
+
+        <!-- film strip holes bottom -->
+        <div class="strip-holes">
+            <div class="strip-holes-row" id="holes-bot"></div>
+        </div>
+    </div>
+
+</section>
+
+<!-- ═══════ NEXT EVENT ═══════ -->
+<section class="next-event">
+    <div class="next-event-glow"></div>
+    <p class="tag reveal">Next Event</p>
+    <h2 class="next-event-h2 reveal">Coming Soon</h2>
+    <p class="next-event-sub reveal">Stay tuned. Something is loading.</p>
+    <div class="loading-row reveal">
+        <div class="ldot"></div>
+        <div class="ldot"></div>
+        <div class="ldot"></div>
+        <span class="loading-txt">🍊 Next Event: Loading...</span>
+    </div>
+</section>
+
+<!-- ═══════ PAST EVENTS ═══════ -->
+<section class="events-section" id="events">
+    <div class="reveal">
+        <p class="tag">Archive</p>
+        <h2 class="strip-h2">Past <em>Events</em></h2>
+    </div>
+
+    <div class="events-list">
+        <div class="ev reveal">
+            <span class="ev-n">001</span>
+            <span class="ev-name">5K + Paella</span>
+            <span class="ev-collab">w/ Telefèric Barcelona</span>
+            <span class="ev-date">Jan 24, 2025</span>
+        </div>
+        <div class="ev reveal d1">
+            <span class="ev-n">002</span>
+            <span class="ev-name">5K + Paella</span>
+            <span class="ev-collab">w/ Telefèric Barcelona</span>
+            <span class="ev-date">Dec 13, 2024</span>
+        </div>
+        <div class="ev reveal d2">
+            <span class="ev-n">003</span>
+            <span class="ev-name">Sunday Run</span>
+            <span class="ev-collab">Los Angeles</span>
+            <span class="ev-date">2024</span>
+        </div>
+        <div class="ev reveal d3">
+            <span class="ev-n">004</span>
+            <span class="ev-name">Night Gathering</span>
+            <span class="ev-collab">Los Angeles</span>
+            <span class="ev-date">2024</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ FOLLOW CTA ═══════ -->
+<section class="follow">
+    <div class="reveal">
+        <h2 class="follow-h2">Find Us<br>On<br>Instagram</h2>
+    </div>
+    <div class="follow-right reveal d1">
+        <p class="follow-p">
+            Follow for event drops, film moments, and community.
+            504 already in. Next event is loading.
+        </p>
+        <a href="https://instagram.com/projectsiesta_" target="_blank" class="btn btn-dark">
+            @projectsiesta_
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </a>
+        <div class="follow-ghost">@projectsiesta_</div>
+    </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+    <div class="footer-top">
+        <div>
+            <div class="footer-brand">Project Siesta</div>
+            <div class="footer-sub">Not A Run Club · From Spain to Los Angeles</div>
+        </div>
+        <ul class="footer-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="https://instagram.com/projectsiesta_" target="_blank">Instagram</a></li>
+        </ul>
+    </div>
+    <div class="footer-bottom">
+        <span class="footer-copy">© 2025 Project Siesta. All rights reserved.</span>
+        <span class="footer-loc">From Spain to Los Angeles</span>
+    </div>
+</footer>
+
+<script>
+    // ── Nav scroll ──
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+        nav.classList.toggle('scrolled', window.scrollY > 50);
+    }, { passive: true });
+
+    // ── Scroll reveal ──
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
+        });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // ── Film holes ──
+    function buildHoles(id) {
+        const row = document.getElementById(id);
+        const count = Math.ceil(window.innerWidth / 48) + 2;
+        row.innerHTML = Array(count).fill('<div class="hole"></div>').join('');
+    }
+    buildHoles('holes-top');
+    buildHoles('holes-bot');
+
+    // ── Drag-to-scroll film strip ──
+    const strip = document.getElementById('strip');
+    let isDown = false, startX, scrollLeft;
+    strip.addEventListener('mousedown', e => {
+        isDown = true;
+        strip.classList.add('grabbing');
+        startX = e.pageX - strip.offsetLeft;
+        scrollLeft = strip.scrollLeft;
+    });
+    strip.addEventListener('mouseleave', () => { isDown = false; strip.classList.remove('grabbing'); });
+    strip.addEventListener('mouseup',    () => { isDown = false; strip.classList.remove('grabbing'); });
+    strip.addEventListener('mousemove',  e => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - strip.offsetLeft;
+        const walk = (x - startX) * 1.4;
+        strip.scrollLeft = scrollLeft - walk;
+    });
+</script>
+
+</body>
+</html>
